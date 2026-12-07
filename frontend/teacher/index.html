@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teacher Portal - Eduvance SPMS</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div>
+          <h2>Eduvance SPMS</h2>
+          <span class="portal-badge teacher">Teacher Portal</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a class="nav-link active" data-tab="tab-dashboard">📊 Dashboard</a>
+
+        <div class="nav-group">
+          <div class="nav-parent"><span>🏫 Class &amp; Subject Setup</span><span class="nav-arrow">▸</span></div>
+          <div class="nav-submenu">
+            <a class="nav-sublink" data-tab="tab-classes" data-subpanel="cls-assign">🔗 Teacher Allocation</a>
+            <a class="nav-sublink" data-tab="tab-classes" data-subpanel="cls-structure">⚙️ Sessions &amp; Subjects</a>
+            <a class="nav-sublink" data-tab="tab-classes" data-subpanel="cls-timetable">🗓️ Class Timetable</a>
+          </div>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-parent"><span>👨‍🎓 Student Management</span><span class="nav-arrow">▸</span></div>
+          <div class="nav-submenu">
+            <a class="nav-sublink" data-tab="tab-students" data-focus="bulkImportCard">📥 Excel Bulk Enrollment</a>
+            <a class="nav-sublink" data-tab="tab-students" data-focus="singleAddStudentCard">➕ Add Single Student</a>
+            <a class="nav-sublink" data-tab="tab-students" data-focus="studentRosterCard">👥 Class Student Roster</a>
+          </div>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-parent"><span>📅 Attendance Management</span><span class="nav-arrow">▸</span></div>
+          <div class="nav-submenu">
+            <a class="nav-sublink" data-tab="tab-attendance" data-subpanel="att-mark">✅ Mark Daily Attendance</a>
+            <a class="nav-sublink" data-tab="tab-attendance" data-subpanel="att-summary">📊 Attendance &amp; Shortages</a>
+          </div>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-parent"><span>📚 Academic Management</span><span class="nav-arrow">▸</span></div>
+          <div class="nav-submenu">
+            <a class="nav-sublink" data-tab="tab-academic" data-subpanel="acad-marks">📝 MST Marks</a>
+            <a class="nav-sublink" data-tab="tab-academic" data-subpanel="acad-syllabus">📄 MST Syllabus</a>
+            <a class="nav-sublink" data-tab="tab-academic" data-subpanel="acad-materials">📁 Assignments &amp; PPTs</a>
+          </div>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-parent"><span>💬 Student Performance</span><span class="nav-arrow">▸</span></div>
+          <div class="nav-submenu">
+            <a class="nav-sublink" data-tab="tab-performance" data-subpanel="perf-reports">📈 Performance Reports</a>
+            <a class="nav-sublink" data-tab="tab-performance" data-subpanel="perf-remarks">💬 Teacher Remarks</a>
+          </div>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-profile-badge">
+          <div class="avatar-circle" id="userAvatar">T</div>
+          <div class="user-details">
+            <div class="user-name" id="userName">Teacher Name</div>
+            <div class="user-role" id="userDept">Department</div>
+          </div>
+        </div>
+        <button class="btn-logout" id="btnLogout">Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- Topbar -->
+      <div class="topbar">
+        <div>
+          <h1 id="tabTitle">Teacher Dashboard</h1>
+          <p class="topbar-subtitle" id="tabSubtitle">Overview of your assigned classes, students, attendance, and updates</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-secondary btn-sm" id="btnRefresh">🔄 Refresh</button>
+        </div>
+      </div>
+
+      <!-- ================= 1. TAB: DASHBOARD ================= -->
+      <section id="tab-dashboard" class="tab-section active">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">Assigned Subjects</span>
+            <div class="stat-value" id="statSubjects">0</div>
+            <span class="stat-subtext">Active teaching subjects</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Assigned Sections</span>
+            <div class="stat-value" id="statSections">0</div>
+            <span class="stat-subtext">Class sections</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Total Students</span>
+            <div class="stat-value" id="statStudents">0</div>
+            <span class="stat-subtext">Enrolled in your sections</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Attendance Overview</span>
+            <div class="stat-value" id="statAttendanceAvg">—</div>
+            <span class="stat-subtext" id="statAttendanceSub">Across assigned classes</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Pending Submissions</span>
+            <div class="stat-value" id="statSubmissions">0</div>
+            <span class="stat-subtext">Awaiting evaluation</span>
+          </div>
+        </div>
+
+        <!-- Important Notifications -->
+        <div class="card" id="dashboardNotifCard" style="display: none;">
+          <div class="card-header">
+            <h2 class="card-title">🔔 Important Notifications</h2>
+          </div>
+          <div id="dashboardNotificationsList" style="display: flex; flex-direction: column; gap: 10px;"></div>
+        </div>
+
+        <!-- Assigned Teaching Classes -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">My Assigned Classes & Subjects</h2>
+          </div>
+          <div id="dashboardClassesList"></div>
+        </div>
+
+        <!-- Recent Academic Updates -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Recent Academic Updates</h2>
+          </div>
+          <div id="dashboardActivityLogs"></div>
+        </div>
+      </section>
+
+      <!-- ================= 2. TAB: CLASS & SUBJECT SETUP ================= -->
+      <section id="tab-classes" class="tab-section">
+        
+        <div class="sub-tabs" data-group="classes">
+          <button class="sub-tab-btn active" data-subpanel="cls-assign">Subject & Teacher Allocation</button>
+          <button class="sub-tab-btn" data-subpanel="cls-structure">Create Sessions / Sections / Subjects</button>
+          <button class="sub-tab-btn" data-subpanel="cls-timetable">Class Timetable</button>
+        </div>
+
+        <!-- Subpanel: Assign & View Subject-wise Teacher Allocation -->
+        <div id="cls-assign" class="sub-panel active">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Assign Subject to Section</h2>
+            </div>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px;">
+              Link your teaching profile to a specific subject, section, and academic session. Different teachers can teach different subjects to the same section.
+            </p>
+            <form id="formAssignTeaching">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Academic Session *</label>
+                  <select id="assignSessionSelect" class="form-control" required></select>
+                </div>
+                <div class="form-group">
+                  <label>Subject *</label>
+                  <select id="assignSubjectSelect" class="form-control" required></select>
+                </div>
+                <div class="form-group">
+                  <label>Section *</label>
+                  <select id="assignSectionSelect" class="form-control" required></select>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary">Save Teaching Assignment</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Subject-Wise Teacher Allocation</h2>
+            </div>
+            <div id="allocationsTableContainer"></div>
+          </div>
+        </div>
+
+        <!-- Subpanel: Create Structure -->
+        <div id="cls-structure" class="sub-panel">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title" style="font-size: 1rem;">1. Add Academic Session</h3>
+              </div>
+              <form id="formCreateSession">
+                <div class="form-group">
+                  <label>Session Name (e.g., 2024-2025) *</label>
+                  <input type="text" id="sessionNameInput" class="form-control" placeholder="2024-2025" required>
+                </div>
+                <button type="submit" class="btn btn-secondary btn-sm">+ Add Session</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title" style="font-size: 1rem;">2. Add Semester</h3>
+              </div>
+              <form id="formCreateSemester">
+                <div class="form-group">
+                  <label>Semester Number (1-8) *</label>
+                  <input type="number" id="semNumberInput" min="1" max="8" class="form-control" placeholder="e.g. 5" required>
+                </div>
+                <button type="submit" class="btn btn-secondary btn-sm">+ Add Semester</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title" style="font-size: 1rem;">3. Add Section</h3>
+              </div>
+              <form id="formCreateSection">
+                <div class="form-group">
+                  <label>Session *</label>
+                  <select id="secSessionSelect" class="form-control" required></select>
+                </div>
+                <div class="form-group">
+                  <label>Semester *</label>
+                  <select id="secSemSelect" class="form-control" required></select>
+                </div>
+                <div class="form-group">
+                  <label>Section Name *</label>
+                  <input type="text" id="secNameInput" class="form-control" placeholder="A, B, CSE-1" required>
+                </div>
+                <button type="submit" class="btn btn-secondary btn-sm">+ Add Section</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title" style="font-size: 1rem;">4. Add Subject</h3>
+              </div>
+              <form id="formCreateSubject">
+                <div class="form-group">
+                  <label>Subject Code *</label>
+                  <input type="text" id="subCodeInput" class="form-control" placeholder="CS501" required>
+                </div>
+                <div class="form-group">
+                  <label>Subject Name *</label>
+                  <input type="text" id="subNameInput" class="form-control" placeholder="Database Management Systems" required>
+                </div>
+                <div class="form-group">
+                  <label>Semester *</label>
+                  <select id="subSemSelect" class="form-control" required></select>
+                </div>
+                <button type="submit" class="btn btn-secondary btn-sm">+ Add Subject</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subpanel: Class Timetable -->
+        <div id="cls-timetable" class="sub-panel">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Add Class Timetable Slot</h2>
+            </div>
+            <form id="formAddTimetable">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Assigned Class & Subject *</label>
+                  <select id="ttAssignmentSelect" class="form-control" required></select>
+                </div>
+                <div class="form-group">
+                  <label>Day of Week *</label>
+                  <select id="ttDaySelect" class="form-control" required>
+                    <option value="Monday">Monday</option>
+                    <option value="Tuesday">Tuesday</option>
+                    <option value="Wednesday">Wednesday</option>
+                    <option value="Thursday">Thursday</option>
+                    <option value="Friday">Friday</option>
+                    <option value="Saturday">Saturday</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Start Time *</label>
+                  <input type="time" id="ttStartTime" class="form-control" required>
+                </div>
+                <div class="form-group">
+                  <label>End Time *</label>
+                  <input type="time" id="ttEndTime" class="form-control" required>
+                </div>
+                <div class="form-group">
+                  <label>Room / Lab (Optional)</label>
+                  <input type="text" id="ttRoom" class="form-control" placeholder="e.g. Room 204 / Lab 2">
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary">+ Add Timetable Slot</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Class Schedule / Timetable</h2>
+            </div>
+            <div id="timetableListContainer"></div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ================= 3. TAB: STUDENT MANAGEMENT ================= -->
+      <section id="tab-students" class="tab-section">
+        
+        <!-- Excel / CSV Bulk Enrollment -->
+        <div class="card" id="bulkImportCard">
+          <div class="card-header">
+            <h2 class="card-title">📥 Bulk Student Enrollment (Excel / CSV)</h2>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnDownloadCsvTemplate">⬇ Download 3-Column Template</button>
+          </div>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 14px;">
+            Upload an Excel (<code>.xlsx</code>, <code>.xls</code>) or CSV (<code>.csv</code>) file with exactly three columns:
+            <strong>Enrollment Number</strong>, <strong>Student Name</strong>, and <strong>Email ID</strong>.
+          </p>
+          <form id="formPreviewImport">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Target Class &amp; Section *</label>
+                <select id="importSectionSelect" class="form-control" required></select>
+              </div>
+              <div class="form-group">
+                <label>Official Enrollment Date *</label>
+                <input type="date" id="importEnrollDate" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label>Upload Excel / CSV File *</label>
+                <input type="file" id="importExcelFile" class="form-control" accept=".xlsx,.xls,.csv" required>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary" id="btnPreviewImport">🔍 Preview &amp; Validate File</button>
+          </form>
+
+          <!-- Preview Area -->
+          <div id="importPreviewBox" style="display: none; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border-color);">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+              <div id="importPreviewSummary" style="font-size: 0.9rem; font-weight: 600;"></div>
+              <div style="display: flex; gap: 8px;">
+                <button type="button" class="btn btn-secondary btn-sm" id="btnCancelImport">Cancel</button>
+                <button type="button" class="btn btn-success btn-sm" id="btnConfirmImport">✓ Confirm &amp; Import Valid Students</button>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Row</th>
+                    <th>Enrollment Number</th>
+                    <th>Student Name</th>
+                    <th>Email ID</th>
+                    <th>Validation Status</th>
+                  </tr>
+                </thead>
+                <tbody id="importPreviewBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Single Student Enrollment -->
+        <div class="card" id="singleAddStudentCard">
+          <div class="card-header">
+            <h2 class="card-title">➕ Enroll Individual Student</h2>
+          </div>
+          <form id="formAddStudent">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Full Name *</label>
+                <input type="text" id="stuFullName" class="form-control" placeholder="Student's Full Name" required>
+              </div>
+              <div class="form-group">
+                <label>Enrollment / Roll No *</label>
+                <input type="text" id="stuEnrollNo" class="form-control" placeholder="Unique Enrollment No" required>
+              </div>
+              <div class="form-group">
+                <label>Student Email *</label>
+                <input type="email" id="stuEmail" class="form-control" placeholder="student@college.edu" required>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Academic Session *</label>
+                <select id="stuAddSessionSelect" class="form-control" required></select>
+              </div>
+              <div class="form-group">
+                <label>Semester *</label>
+                <select id="stuAddSemSelect" class="form-control" required></select>
+              </div>
+              <div class="form-group">
+                <label>Assigned Section *</label>
+                <select id="stuAddSecSelect" class="form-control" required></select>
+              </div>
+              <div class="form-group">
+                <label>Official Enrollment Date *</label>
+                <input type="date" id="stuOfficialEnrollDate" class="form-control" required>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">+ Enroll Student (Pending Activation)</button>
+          </form>
+        </div>
+
+        <!-- Student List -->
+        <div class="card" id="studentRosterCard">
+          <div class="card-header">
+            <h2 class="card-title">My Assigned Class Student Roster</h2>
+            <div style="display: flex; gap: 10px; align-items: center;">
+              <input type="text" id="searchStudentInput" class="form-control" style="width: 210px;" placeholder="Search name or roll no...">
+              <select id="filterStudentSection" class="form-control" style="width: 200px;">
+                <option value="">All Assigned Sections</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table id="studentsTable">
+              <thead>
+                <tr>
+                  <th>Roll / Enrollment</th>
+                  <th>Student Name</th>
+                  <th>Email</th>
+                  <th>Section</th>
+                  <th>Official Enrollment Date</th>
+                  <th>Account Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="studentsTableBody"></tbody>
+            </table>
+          </div>
+          <div id="studentsEmptyState" class="empty-state" style="display: none;">
+            <div class="empty-state-icon">👨‍🎓</div>
+            <div class="empty-state-title">No Students Found in Your Assigned Sections</div>
+            <div class="empty-state-desc">Ensure you are assigned to a class section under "Class &amp; Subject Setup", then upload an Excel roster or enroll students here.</div>
+          </div>
+        </div>
+
+        <!-- Individual Student Record Drawer -->
+        <div id="studentRecordModal" class="card" style="display: none; border-left: 4px solid var(--accent-blue);">
+          <div class="card-header">
+            <h2 class="card-title" id="studentRecordTitle">Student Academic Record</h2>
+            <button class="btn btn-secondary btn-sm" id="btnCloseStudentRecord">Close</button>
+          </div>
+          <div id="studentRecordBody"></div>
+        </div>
+
+      </section>
+
+      <!-- ================= 4. TAB: ATTENDANCE MANAGEMENT ================= -->
+      <section id="tab-attendance" class="tab-section">
+        
+        <div class="sub-tabs" data-group="attendance">
+          <button class="sub-tab-btn active" data-subpanel="att-mark">Mark Daily Attendance</button>
+          <button class="sub-tab-btn" data-subpanel="att-summary">Student-Wise Attendance & Shortage Alerts</button>
+        </div>
+
+        <!-- Mark Daily Attendance -->
+        <div id="att-mark" class="sub-panel active">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Mark or Update Daily Attendance</h2>
+            </div>
+            
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Select Teaching Assignment (Subject &amp; Section) *</label>
+                <select id="attAssignmentSelect" class="form-control">
+                  <option value="">-- Choose Class --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Class Date *</label>
+                <input type="date" id="attDateInput" class="form-control">
+              </div>
+              <div class="form-group">
+                <label>Class Session Status *</label>
+                <select id="attSessionStatusSelect" class="form-control">
+                  <option value="conducted">Conducted (Counts in Attendance)</option>
+                  <option value="cancelled">Cancelled (Excluded from Attendance)</option>
+                </select>
+              </div>
+              <div class="form-group" style="justify-content: flex-end;">
+                <button type="button" class="btn btn-primary" id="btnLoadAttendanceSheet">Load Attendance Sheet</button>
+              </div>
+            </div>
+
+            <div id="attSheetContainer" style="display: none; margin-top: 24px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <div id="attStatusIndicator" style="font-size: 0.9rem; font-weight: 600;"></div>
+                <div>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btnMarkAllPresent">Mark All Present</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btnMarkAllAbsent">Mark All Absent</button>
+                </div>
+              </div>
+
+              <div class="table-responsive">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Enrollment No</th>
+                      <th>Student Name</th>
+                      <th>Attendance Status</th>
+                      <th>Remarks (Optional)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="attTableBody"></tbody>
+                </table>
+              </div>
+
+              <div style="margin-top: 20px; display: flex; justify-content: flex-end;">
+                <button type="button" class="btn btn-success" id="btnSaveAttendance" style="padding: 10px 24px;">
+                  💾 Save Attendance Records
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Student-wise Attendance & Shortage Alerts -->
+        <div id="att-summary" class="sub-panel">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Subject-Wise Student Attendance & Shortage Alerts</h2>
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Select Teaching Assignment *</label>
+                <select id="attSummaryAssignmentSelect" class="form-control">
+                  <option value="">-- Choose Class --</option>
+                </select>
+              </div>
+              <div class="form-group" style="justify-content: flex-end;">
+                <button type="button" class="btn btn-primary" id="btnLoadAttSummary">View Attendance Summary</button>
+              </div>
+            </div>
+
+            <div id="attSummaryContainer" style="display: none; margin-top: 16px;">
+              <div class="table-responsive">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Enrollment No</th>
+                      <th>Student Name</th>
+                      <th>Conducted</th>
+                      <th>Present</th>
+                      <th>Absent</th>
+                      <th>Attendance %</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="attSummaryBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ================= 5. TAB: ACADEMIC MANAGEMENT (Marks, Syllabus, Assignments & Materials) ================= -->
+      <section id="tab-academic" class="tab-section">
+        
+        <div class="sub-tabs" data-group="academic">
+          <button class="sub-tab-btn active" data-subpanel="acad-marks">📝 MST Marks</button>
+          <button class="sub-tab-btn" data-subpanel="acad-syllabus">📄 MST Syllabus & Topics</button>
+          <button class="sub-tab-btn" data-subpanel="acad-materials">📁 Assignments, PPTs & Notes</button>
+        </div>
+
+        <!-- Subpanel 5A: MST Marks -->
+        <div id="acad-marks" class="sub-panel active">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Examination Marks Entry & Publishing</h2>
+            </div>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px;">
+              Enter student marks for MST-1, MST-2, or other assessments. Configure the maximum marks for the examination and save as <strong>Draft</strong> or <strong>Publish</strong>.
+            </p>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Teaching Assignment *</label>
+                <select id="marksAssignmentSelect" class="form-control">
+                  <option value="">-- Choose Class --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Examination *</label>
+                <select id="marksExamTypeSelect" class="form-control">
+                  <option value="MST-1">MST-1</option>
+                  <option value="MST-2">MST-2</option>
+                  <option value="MST-3">MST-3</option>
+                  <option value="Final">Final Exam</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Maximum Marks *</label>
+                <input type="number" id="marksMaxMarksInput" class="form-control" value="40" min="1" max="500" step="1">
+              </div>
+              <div class="form-group">
+                <label>Exam Date (Optional)</label>
+                <input type="date" id="marksExamDate" class="form-control">
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary" id="btnLoadMarksSheet">Load Marks Sheet</button>
+
+            <div id="marksSheetContainer" style="display: none; margin-top: 24px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <div id="marksStatusIndicator"></div>
+                <div>
+                  <span class="badge badge-info" id="marksMaxBadge">Max Marks: 40</span>
+                </div>
+              </div>
+
+              <div class="table-responsive">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Enrollment No</th>
+                      <th>Student Name</th>
+                      <th id="marksColHeader">Marks Obtained</th>
+                      <th>Remarks</th>
+                    </tr>
+                  </thead>
+                  <tbody id="marksTableBody"></tbody>
+                </table>
+              </div>
+
+              <div style="margin-top: 20px; display: flex; gap: 12px; justify-content: flex-end;">
+                <button type="button" class="btn btn-secondary" id="btnSaveMarksDraft">Save as Draft</button>
+                <button type="button" class="btn btn-success" id="btnPublishMarks">🚀 Publish Marks</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subpanel 5B: MST Syllabus & Structured Units/Topics -->
+        <div id="acad-syllabus" class="sub-panel">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px;">
+            
+            <!-- Upload Syllabus Document -->
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Upload Syllabus Document (PDF)</h2>
+              </div>
+              <form id="formUploadSyllabus">
+                <div class="form-group">
+                  <label>Assigned Subject *</label>
+                  <select id="syllabusSubjectSelect" class="form-control" required></select>
+                </div>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label>Exam Name *</label>
+                    <select id="syllabusExamName" class="form-control" required>
+                      <option value="MST-1">MST-1 Syllabus</option>
+                      <option value="MST-2">MST-2 Syllabus</option>
+                      <option value="End Semester">Final / End Semester</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>Exam Date (Optional)</label>
+                    <input type="date" id="syllabusExamDate" class="form-control">
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Syllabus PDF (Optional if adding description/topics)</label>
+                  <input type="file" id="syllabusFileInput" class="form-control" accept="application/pdf">
+                </div>
+                <div class="form-group">
+                  <label>Description / Units Covered</label>
+                  <textarea id="syllabusDesc" class="form-control" placeholder="e.g. Unit 1 & Unit 2 overview..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Publish Syllabus</button>
+              </form>
+            </div>
+
+            <!-- Add Structured Units & Topics -->
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Organize Syllabus by Units & Topics</h2>
+              </div>
+              <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 14px;">
+                Add individual topics under units so students can view topic-wise syllabus and import them into their Study Planner.
+              </p>
+              <form id="formAddSyllabusTopic">
+                <div class="form-group">
+                  <label>Assigned Subject *</label>
+                  <select id="topicSubjectSelect" class="form-control" required></select>
+                </div>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label>Exam Category *</label>
+                    <select id="topicExamType" class="form-control" required>
+                      <option value="MST-1">MST-1</option>
+                      <option value="MST-2">MST-2</option>
+                      <option value="Final">Final Exam</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>Unit Name *</label>
+                    <input type="text" id="topicUnitName" class="form-control" placeholder="e.g. Unit 1: Normalization" required>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Topic Title *</label>
+                  <input type="text" id="topicTitleInput" class="form-control" placeholder="e.g. 1NF, 2NF, 3NF and BCNF Decomposition" required>
+                </div>
+                <button type="submit" class="btn btn-primary">+ Add Syllabus Topic</button>
+              </form>
+            </div>
+
+          </div>
+
+          <!-- Published Syllabi List -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Published Syllabus Documents</h2>
+            </div>
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Subject</th>
+                    <th>Exam</th>
+                    <th>Exam Date</th>
+                    <th>Description</th>
+                    <th>Document</th>
+                    <th>Uploaded At</th>
+                  </tr>
+                </thead>
+                <tbody id="syllabusTableBody"></tbody>
+              </table>
+            </div>
+            <div id="syllabusEmptyState" class="empty-state" style="display: none;">
+              <div class="empty-state-icon">📄</div>
+              <div class="empty-state-title">No Syllabus Uploaded Yet</div>
+              <div class="empty-state-desc">Upload PDF syllabus documents or add topics for your subjects above.</div>
+            </div>
+          </div>
+
+          <!-- Structured Topics Table -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Subject-Wise Units & Topics</h2>
+            </div>
+            <div id="syllabusTopicsContainer"></div>
+          </div>
+        </div>
+
+        <!-- Subpanel 5C: Assignments, PPTs, Notes & Study Materials -->
+        <div id="acad-materials" class="sub-panel">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Post Assignment, PPT, Notes or Study Material</h2>
+            </div>
+            <form id="formCreateActivity">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Teaching Assignment (Subject & Section) *</label>
+                  <select id="actAssignmentSelect" class="form-control" required>
+                    <option value="">-- Choose Class --</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Material / Activity Type *</label>
+                  <select id="actTypeSelect" class="form-control">
+                    <option value="Assignment">Assignment</option>
+                    <option value="PPT">PPT / Presentation</option>
+                    <option value="Notes">Lecture Notes</option>
+                    <option value="Study Material">Study Material</option>
+                    <option value="Practical">Practical Work</option>
+                    <option value="Project">Project Work</option>
+                    <option value="Seminar">Seminar Activity</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Max Marks</label>
+                  <input type="number" id="actMaxMarks" class="form-control" value="20" min="0" max="100">
+                </div>
+              </div>
+
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Title *</label>
+                  <input type="text" id="actTitle" class="form-control" placeholder="e.g. Unit 2 Lecture PPT / Normalization Assignment" required>
+                </div>
+                <div class="form-group">
+                  <label>Deadline / Reference Date *</label>
+                  <input type="datetime-local" id="actDeadline" class="form-control" required>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Description / Guidelines</label>
+                <textarea id="actDescription" class="form-control" placeholder="Provide problem statements, instructions, or summary..."></textarea>
+              </div>
+
+              <div class="form-group">
+                <label>Attachment (PDF, PPT, DOCX, ZIP)</label>
+                <input type="file" id="actAttachment" class="form-control">
+              </div>
+
+              <button type="submit" class="btn btn-primary">Publish Material / Activity</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Posted Activities, Materials & Submissions</h2>
+            </div>
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Title</th>
+                    <th>Subject</th>
+                    <th>Section</th>
+                    <th>Type</th>
+                    <th>Deadline</th>
+                    <th>Submissions</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="activitiesTableBody"></tbody>
+              </table>
+            </div>
+            <div id="actEmptyState" class="empty-state" style="display: none;">
+              <div class="empty-state-icon">📁</div>
+              <div class="empty-state-title">No Activities or Materials Yet</div>
+              <div class="empty-state-desc">Create assignments, upload PPTs, lecture notes, or study materials above.</div>
+            </div>
+          </div>
+
+          <!-- Submissions Evaluation Modal / Drawer -->
+          <div id="submissionModal" style="display: none; margin-top: 24px;" class="card">
+            <div class="card-header">
+              <h2 class="card-title" id="submissionModalTitle">Student Submissions</h2>
+              <button class="btn btn-secondary btn-sm" id="btnCloseSubmissions">Close</button>
+            </div>
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Roll No</th>
+                    <th>Student Name</th>
+                    <th>Submitted At</th>
+                    <th>File / Response</th>
+                    <th>Status</th>
+                    <th>Marks</th>
+                    <th>Evaluate / Feedback</th>
+                  </tr>
+                </thead>
+                <tbody id="submissionTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ================= 6. TAB: PERFORMANCE & REMARKS ================= -->
+      <section id="tab-performance" class="tab-section">
+        
+        <div class="sub-tabs" data-group="performance">
+          <button class="sub-tab-btn active" data-subpanel="perf-remarks">💬 Individual Student Remarks</button>
+          <button class="sub-tab-btn" data-subpanel="perf-reports">📈 Class Reports & Support Analysis</button>
+        </div>
+
+        <!-- Subpanel: Teacher Remarks -->
+        <div id="perf-remarks" class="sub-panel active">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Post Student Remark & Guidance</h2>
+            </div>
+            <form id="formAddRemark">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Select Student (Your Assigned Classes) *</label>
+                  <select id="remarkStudentSelect" class="form-control" required>
+                    <option value="">-- Choose Student --</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Select Subject (Your Assigned Subjects) *</label>
+                  <select id="remarkSubjectSelect" class="form-control" required>
+                    <option value="">-- Choose Subject --</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Feedback Category *</label>
+                  <select id="remarkCategorySelect" class="form-control" required>
+                    <option value="Academic">Academic Performance</option>
+                    <option value="Discipline">Classroom Discipline</option>
+                    <option value="Participation">Class Participation</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Remark / Observation *</label>
+                <textarea id="remarkText" class="form-control" placeholder="Observations regarding performance, discipline, or class participation..." required></textarea>
+              </div>
+
+              <div class="form-group">
+                <label>Improvement Suggestion (Optional)</label>
+                <textarea id="remarkSuggestion" class="form-control" placeholder="Specific actionable guidance to help the student improve..."></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary">Post Remark</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Posted Remarks History</h2>
+            </div>
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Student</th>
+                    <th>Subject</th>
+                    <th>Category</th>
+                    <th>Remark</th>
+                    <th>Improvement Suggestion</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody id="remarksTableBody"></tbody>
+              </table>
+            </div>
+            <div id="remarksEmptyState" class="empty-state" style="display: none;">
+              <div class="empty-state-icon">💬</div>
+              <div class="empty-state-title">No Remarks Posted Yet</div>
+              <div class="empty-state-desc">Provide academic, discipline, and participation feedback to your students above.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subpanel: Academic Reports & Support Identification -->
+        <div id="perf-reports" class="sub-panel">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Class Performance Report & Academic Support Analysis</h2>
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Select Assigned Section *</label>
+                <select id="reportSectionSelect" class="form-control">
+                  <option value="">-- Choose Section --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Subject Filter (Optional)</label>
+                <select id="reportSubjectSelect" class="form-control">
+                  <option value="">All My Assigned Subjects in Section</option>
+                </select>
+              </div>
+              <div class="form-group" style="justify-content: flex-end;">
+                <button type="button" class="btn btn-primary" id="btnGenerateReport">Generate Report</button>
+              </div>
+            </div>
+
+            <div id="reportSummaryBox" style="display: none; margin-top: 16px;" class="ai-card"></div>
+
+            <div id="reportContainer" style="display: none; margin-top: 20px;">
+              <div class="table-responsive">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Enrollment No</th>
+                      <th>Student Name</th>
+                      <th>Classes</th>
+                      <th>Present</th>
+                      <th>Attendance %</th>
+                      <th>Exam Marks</th>
+                      <th>Avg %</th>
+                      <th>Support Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="reportBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/teacher.js"></script>
+</body>
+</html>

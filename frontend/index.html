@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eduvance SPMS - AI-Powered Student Performance Management System</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <style>
+    .landing-hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 64px 24px;
+      text-align: center;
+    }
+
+    .landing-hero h1 {
+      font-size: 2.6rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+    }
+
+    .landing-hero p {
+      font-size: 1.15rem;
+      color: #cbd5e1;
+      max-width: 720px;
+      margin: 0 auto 32px auto;
+    }
+
+    .hero-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .portals-container {
+      max-width: 1100px;
+      margin: -40px auto 60px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    .portal-card {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 32px 24px;
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease;
+    }
+
+    .portal-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .portal-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      margin: 0 auto 16px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+
+    .icon-teacher {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .icon-student {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .icon-parent {
+      background: #ede9fe;
+      color: #6d28d9;
+    }
+
+    .portal-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--primary-navy);
+      margin-bottom: 8px;
+    }
+
+    .portal-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+
+    .features-list {
+      text-align: left;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-bottom: 24px;
+      list-style-type: none;
+    }
+
+    .features-list li {
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .features-list li::before {
+      content: "✓";
+      color: #10b981;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Hero Section -->
+  <header class="landing-hero">
+    <h1>AI-Powered Student Performance Management System</h1>
+    <p>A centralized, data-driven academic monitoring platform featuring three dedicated portals for Teachers, Students,
+      and Parents with integrated Python AI insights.</p>
+    <div class="hero-buttons">
+      <a href="/login.html" class="btn btn-primary" style="padding: 12px 28px; font-size: 1rem;">Login to Portal</a>
+      <a href="/register.html" class="btn btn-secondary"
+        style="padding: 12px 28px; font-size: 1rem; color: #fff; background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.3);">Register
+        Account</a>
+    </div>
+  </header>
+
+  <!-- Portals Overview -->
+  <main class="portals-container">
+
+    <!-- Teacher Portal Card -->
+    <div class="portal-card">
+      <div>
+        <div class="portal-icon icon-teacher">👨‍🏫</div>
+        <h2 class="portal-title">Teacher Portal</h2>
+        <p class="portal-desc">Manage class sessions, record student attendance, enter & publish MST-1/MST-2 marks,
+          upload syllabus PDFs, and evaluate assignments.</p>
+        <ul class="features-list">
+          <li>Subject & Section Assignment</li>
+          <li>Subject-wise & Overall Attendance</li>
+          <li>Draft & Publish MST Marks (Max 40)</li>
+          <li>Review Assignments & Assign Grades</li>
+          <li>Post Academic Improvement Remarks</li>
+        </ul>
+      </div>
+      <a href="/login.html?portal=teacher" class="btn btn-primary">Teacher Login →</a>
+    </div>
+
+    <!-- Student Portal Card -->
+    <div class="portal-card">
+      <div>
+        <div class="portal-icon icon-student">🎓</div>
+        <h2 class="portal-title">Student Portal</h2>
+        <p class="portal-desc">Monitor your overall and subject-wise attendance, view published MST marks, submit
+          assignments & PPTs, and access syllabus documents.</p>
+        <ul class="features-list">
+          <li>Live Attendance % Tracker</li>
+          <li>Published MST-1 & MST-2 Analytics</li>
+          <li>Submit Assignments & Download Syllabus</li>
+          <li>Personalized AI Insights & Trends</li>
+          <li>Teacher Remarks & Notifications</li>
+        </ul>
+      </div>
+      <a href="/login.html?portal=student" class="btn btn-success">Student Login →</a>
+    </div>
+
+    <!-- Parent Portal Card -->
+    <div class="portal-card">
+      <div>
+        <div class="portal-icon icon-parent">👨‍👩‍👧</div>
+        <h2 class="portal-title">Parent Portal</h2>
+        <p class="portal-desc">A secure, read-only window into your ward's academic journey. Track attendance, monitor
+          examination marks, and view AI performance alerts.</p>
+        <ul class="features-list">
+          <li>Simple Child Enrollment Linking</li>
+          <li>Read-Only Attendance Progress</li>
+          <li>Published MST Examination Results</li>
+          <li>Weak Subject & Shortage Alerts</li>
+          <li>Data-driven AI Academic Insights</li>
+        </ul>
+      </div>
+      <a href="/login.html?portal=parent" class="btn btn-primary" style="background: #7c3aed;">Parent Login →</a>
+    </div>
+
+  </main>
+
+  <footer
+    style="text-align: center; padding: 24px; color: var(--text-muted); font-size: 0.85rem; border-top: 1px solid var(--border-color);">
+    Eduvance SPMS &copy; 2026. Built with Node.js, Express, MySQL, Python, and Vanilla JS.
+  </footer>
+
+</body>
+
+</html>

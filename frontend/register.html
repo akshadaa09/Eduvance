@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Account Registration - Eduvance SPMS</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <style>
+    .auth-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 20px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    }
+    .auth-card {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 580px;
+      padding: 36px 32px;
+    }
+    .auth-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .auth-header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary-navy);
+      margin-bottom: 6px;
+    }
+    .role-tabs {
+      display: flex;
+      background: #f1f5f9;
+      border-radius: var(--radius-sm);
+      padding: 4px;
+      margin-bottom: 24px;
+    }
+    .role-tab {
+      flex: 1;
+      text-align: center;
+      padding: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      border-radius: var(--radius-sm);
+      transition: all 0.2s;
+    }
+    .role-tab.active {
+      background: #ffffff;
+      color: var(--accent-blue);
+      box-shadow: var(--shadow-sm);
+    }
+    .reg-form {
+      display: none;
+    }
+    .reg-form.active {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="auth-wrapper">
+    <div class="auth-card">
+
+      <div class="auth-header">
+        <h1>Create Account</h1>
+        <p>Register as a Teacher, Student, or Parent</p>
+      </div>
+
+      <!-- Portal Tabs -->
+      <div class="role-tabs" id="roleTabs">
+        <div class="role-tab active" data-form="teacherForm">Teacher</div>
+        <div class="role-tab" data-form="studentForm">Student</div>
+        <div class="role-tab" data-form="parentForm">Parent</div>
+      </div>
+
+      <!-- Alert -->
+      <div id="alertBox" class="alert"></div>
+
+      <!-- ================= TEACHER REGISTRATION FORM ================= -->
+      <form id="teacherForm" class="reg-form active">
+        <div class="form-group">
+          <label>Full Name *</label>
+          <input type="text" name="full_name" class="form-control" placeholder="e.g. Dr. Ramesh Sharma" required>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>College Email *</label>
+            <input type="email" name="email" class="form-control" placeholder="teacher@college.edu" required>
+          </div>
+          <div class="form-group">
+            <label>Faculty ID *</label>
+            <input type="text" name="faculty_id" class="form-control" placeholder="e.g. FAC-CSE-101" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Department *</label>
+          <input type="text" name="department" class="form-control" placeholder="e.g. Computer Science & Engineering" required>
+        </div>
+
+        <div class="form-group">
+          <label>Password (min 6 characters) *</label>
+          <input type="password" name="password" class="form-control" placeholder="Create a secure password" minlength="6" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 11px; margin-top: 8px;">
+          Register as Teacher
+        </button>
+      </form>
+
+      <!-- ================= STUDENT ACTIVATION / REGISTRATION FORM ================= -->
+      <form id="studentForm" class="reg-form">
+        <div style="padding: 10px 14px; background: #eff6ff; border-left: 4px solid #2563eb; border-radius: 6px; font-size: 0.84rem; color: #1e3a8a; margin-bottom: 16px;">
+          Students must be pre-enrolled by their teacher. Enter your <strong>Enrollment Number</strong> and <strong>Email ID</strong> to verify your roster record and set your password.
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Enrollment / Roll Number *</label>
+            <input type="text" name="enrollment_number" id="stuActEnroll" class="form-control" placeholder="e.g. 0827CS241001" required>
+          </div>
+          <div class="form-group">
+            <label>Registered Email ID *</label>
+            <input type="email" name="email" id="stuActEmail" class="form-control" placeholder="student@college.edu" required>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 14px;">
+          <button type="button" id="btnVerifyStudentRecord" class="btn btn-secondary btn-sm">🔍 Verify My Enrollment Record</button>
+          <div id="stuVerifyPreview" style="margin-top: 8px; font-size: 0.85rem; display: none;"></div>
+        </div>
+
+        <div class="form-group">
+          <label>Create Password (min 6 characters) *</label>
+          <input type="password" name="password" class="form-control" placeholder="Create a secure password" minlength="6" required>
+        </div>
+
+        <button type="submit" class="btn btn-success" style="width: 100%; padding: 11px; margin-top: 8px;">
+          Verify & Activate Student Account
+        </button>
+      </form>
+
+      <!-- ================= PARENT REGISTRATION FORM ================= -->
+      <form id="parentForm" class="reg-form">
+        <div class="form-group">
+          <label>Parent / Guardian Name *</label>
+          <input type="text" name="parent_name" class="form-control" placeholder="e.g. Rajesh Patel" required>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Parent Email *</label>
+            <input type="email" name="email" class="form-control" placeholder="parent@gmail.com" required>
+          </div>
+          <div class="form-group">
+            <label>Mobile Number *</label>
+            <input type="tel" name="mobile_number" class="form-control" placeholder="e.g. 9876543210" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Child's Enrollment / Roll Number *</label>
+          <input type="text" name="student_enrollment" class="form-control" placeholder="Enter student's exact enrollment number to link" required>
+          <small style="color: var(--text-muted); font-size: 0.78rem;">Your parent account links directly to this enrollment record.</small>
+        </div>
+
+        <div class="form-group">
+          <label>Relationship</label>
+          <select name="relationship" class="form-control">
+            <option value="Father">Father</option>
+            <option value="Mother">Mother</option>
+            <option value="Guardian">Guardian</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Password (min 6 characters) *</label>
+          <input type="password" name="password" class="form-control" placeholder="Create a secure password" minlength="6" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="background: #7c3aed; width: 100%; padding: 11px; margin-top: 8px;">
+          Register as Parent
+        </button>
+      </form>
+
+      <div style="text-align: center; margin-top: 24px; font-size: 0.88rem; color: var(--text-muted);">
+        Already registered? <br>
+        <a href="/login.html" style="font-weight: 600;">Log in to your portal →</a>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script>
+    let dropdownData = { sessions: [], semesters: [], sections: [] };
+
+    const tabs = document.querySelectorAll('.role-tab');
+    const forms = document.querySelectorAll('.reg-form');
+    const alertBox = document.getElementById('alertBox');
+
+    // Switch forms
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => t.classList.remove('active'));
+        forms.forEach(f => f.classList.remove('active'));
+
+        tab.classList.add('active');
+        document.getElementById(tab.dataset.form).classList.add('active');
+        alertBox.style.display = 'none';
+      });
+    });
+
+    // Verify pre-enrolled student record helper
+    document.getElementById('btnVerifyStudentRecord').addEventListener('click', async () => {
+      const enroll = document.getElementById('stuActEnroll').value.trim();
+      const email = document.getElementById('stuActEmail').value.trim();
+      const preview = document.getElementById('stuVerifyPreview');
+      if (!enroll || !email) {
+        preview.style.display = 'block';
+        preview.innerHTML = '<span style="color:#dc2626;">Enter both Enrollment Number and Email ID first.</span>';
+        return;
+      }
+      const res = await API.get(`/auth/check-student?enrollment_number=${encodeURIComponent(enroll)}&email=${encodeURIComponent(email)}`);
+      preview.style.display = 'block';
+      if (res.ok && res.student) {
+        const s = res.student;
+        preview.innerHTML = `<div style="padding:10px; background:#ecfdf5; border:1px solid #a7f3d0; border-radius:6px; color:#065f46;">
+          ✓ Record Found: <strong>${s.full_name}</strong> | Section <strong>${s.section_name}</strong> (Semester ${s.semester_number}, ${s.session_name}) | Joined: ${s.official_enrollment_date} | Status: <strong>${s.account_status}</strong>
+        </div>`;
+      } else {
+        preview.innerHTML = `<div style="padding:10px; background:#fef2f2; border:1px solid #fecaca; border-radius:6px; color:#991b1b;">
+          ${res.message || 'Record not found.'}
+        </div>`;
+      }
+    });
+
+    // Teacher Form Submit
+    document.getElementById('teacherForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      alertBox.style.display = 'none';
+
+      const formData = new FormData(e.target);
+      const body = Object.fromEntries(formData);
+
+      const res = await API.post('/auth/register/teacher', body);
+      if (res.ok && res.success) {
+        alertBox.className = 'alert alert-success';
+        alertBox.textContent = res.message;
+        alertBox.style.display = 'block';
+        setTimeout(() => window.location.href = '/login.html?portal=teacher', 1500);
+      } else {
+        alertBox.className = 'alert alert-danger';
+        alertBox.textContent = res.message || 'Registration failed.';
+        alertBox.style.display = 'block';
+      }
+    });
+
+    // Student Form Submit
+    document.getElementById('studentForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      alertBox.style.display = 'none';
+
+      const formData = new FormData(e.target);
+      const body = Object.fromEntries(formData);
+
+      const res = await API.post('/auth/register/student', body);
+      if (res.ok && res.success) {
+        alertBox.className = 'alert alert-success';
+        alertBox.textContent = res.message;
+        alertBox.style.display = 'block';
+        setTimeout(() => window.location.href = '/login.html?portal=student', 1500);
+      } else {
+        alertBox.className = 'alert alert-danger';
+        alertBox.textContent = res.message || 'Registration failed.';
+        alertBox.style.display = 'block';
+      }
+    });
+
+    // Parent Form Submit
+    document.getElementById('parentForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      alertBox.style.display = 'none';
+
+      const formData = new FormData(e.target);
+      const body = Object.fromEntries(formData);
+
+      const res = await API.post('/auth/register/parent', body);
+      if (res.ok && res.success) {
+        alertBox.className = 'alert alert-success';
+        alertBox.textContent = res.message;
+        alertBox.style.display = 'block';
+        setTimeout(() => window.location.href = '/login.html?portal=parent', 1500);
+      } else {
+        alertBox.className = 'alert alert-danger';
+        alertBox.textContent = res.message || 'Registration failed.';
+        alertBox.style.display = 'block';
+      }
+    });
+  </script>
+</body>
+</html>

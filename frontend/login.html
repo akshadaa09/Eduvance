@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Login - Eduvance SPMS</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <style>
+    .auth-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    }
+    .auth-card {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 440px;
+      padding: 36px 32px;
+    }
+    .auth-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .auth-header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary-navy);
+      margin-bottom: 6px;
+    }
+    .auth-header p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+    .role-tabs {
+      display: flex;
+      background: #f1f5f9;
+      border-radius: var(--radius-sm);
+      padding: 4px;
+      margin-bottom: 24px;
+    }
+    .role-tab {
+      flex: 1;
+      text-align: center;
+      padding: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      border-radius: var(--radius-sm);
+      transition: all 0.2s;
+    }
+    .role-tab.active {
+      background: #ffffff;
+      color: var(--accent-blue);
+      box-shadow: var(--shadow-sm);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      
+      <div class="auth-header">
+        <h1>Eduvance SPMS</h1>
+        <p>Sign in to your academic portal</p>
+      </div>
+
+      <!-- Portal Tabs -->
+      <div class="role-tabs" id="roleTabs">
+        <div class="role-tab active" data-role="teacher">Teacher</div>
+        <div class="role-tab" data-role="student">Student</div>
+        <div class="role-tab" data-role="parent">Parent</div>
+      </div>
+
+      <!-- Error / Success Alert -->
+      <div id="alertBox" class="alert"></div>
+
+      <!-- Login Form -->
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="email">Email or User ID (Faculty ID / Enrollment No)</label>
+          <input type="text" id="email" class="form-control" placeholder="Enter your email or Faculty / Enrollment ID" required autocomplete="username">
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" class="form-control" placeholder="Enter your password" required autocomplete="current-password">
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="btnSubmit" style="width: 100%; margin-top: 8px; padding: 11px;">
+          Log In
+        </button>
+      </form>
+
+      <div style="text-align: center; margin-top: 24px; font-size: 0.88rem; color: var(--text-muted);">
+        Don't have an account yet? <br>
+        <a href="/register.html" style="font-weight: 600;">Register New Account →</a>
+      </div>
+
+      <div style="text-align: center; margin-top: 14px; font-size: 0.82rem;">
+        <a href="/index.html" style="color: var(--text-muted);">← Back to Homepage</a>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script>
+    let currentRole = 'teacher';
+
+    // Parse URL parameter if coming from landing page (?portal=student)
+    const urlParams = new URLSearchParams(window.location.search);
+    const portalParam = urlParams.get('portal');
+    if (['teacher', 'student', 'parent'].includes(portalParam)) {
+      currentRole = portalParam;
+    }
+
+    const tabs = document.querySelectorAll('.role-tab');
+    const alertBox = document.getElementById('alertBox');
+    const loginForm = document.getElementById('loginForm');
+    const btnSubmit = document.getElementById('btnSubmit');
+
+    function setActiveTab(role) {
+      currentRole = role;
+      tabs.forEach(tab => {
+        if (tab.dataset.role === role) {
+          tab.classList.add('active');
+        } else {
+          tab.classList.remove('active');
+        }
+      });
+      alertBox.style.display = 'none';
+    }
+
+    setActiveTab(currentRole);
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        setActiveTab(tab.dataset.role);
+      });
+    });
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      alertBox.style.display = 'none';
+
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+
+      btnSubmit.disabled = true;
+      btnSubmit.textContent = 'Verifying credentials...';
+
+      const res = await API.post('/auth/login', {
+        identifier: email,
+        email,
+        password
+      });
+
+      btnSubmit.disabled = false;
+      btnSubmit.textContent = 'Log In';
+
+      if (!res.ok || !res.success) {
+        alertBox.className = 'alert alert-danger';
+        alertBox.textContent = res.message || 'Login failed. Please check your credentials.';
+        alertBox.style.display = 'block';
+        return;
+      }
+
+      // Successful login
+      API.setSession(res.token, res.user);
+      
+      // Redirect to corresponding portal
+      if (res.user.role === 'teacher') {
+        window.location.href = '/teacher/index.html';
+      } else if (res.user.role === 'student') {
+        window.location.href = '/student/index.html';
+      } else if (res.user.role === 'parent') {
+        window.location.href = '/parent/index.html';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+node_modules/
+.env
+uploads/
+backend/uploads/
+__pycache__/
+*.log
+.DS_Store

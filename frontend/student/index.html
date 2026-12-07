@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Portal - Eduvance SPMS</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div>
+          <h2>Eduvance SPMS</h2>
+          <span class="portal-badge student">Student Portal</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a class="nav-link active" data-tab="tab-dashboard">📊 Dashboard</a>
+        <a class="nav-link" data-tab="tab-attendance">📅 My Attendance</a>
+
+        <div class="nav-group">
+          <div class="nav-parent"><span>📚 Academic Records</span><span class="nav-arrow">▸</span></div>
+          <div class="nav-submenu">
+            <a class="nav-sublink" data-tab="tab-records" data-subpanel="rec-marks">📝 MST Marks</a>
+            <a class="nav-sublink" data-tab="tab-records" data-subpanel="rec-syllabus">📄 MST Syllabus</a>
+            <a class="nav-sublink" data-tab="tab-records" data-subpanel="rec-assignments" data-filter="assignments">📁 Assignments</a>
+            <a class="nav-sublink" data-tab="tab-records" data-subpanel="rec-assignments" data-filter="materials">📑 PPTs &amp; Study Material</a>
+            <a class="nav-sublink" data-tab="tab-records" data-subpanel="rec-by-subject">🎯 Subject-Wise Explorer</a>
+          </div>
+        </div>
+
+        <a class="nav-link" data-tab="tab-remarks">💬 Teacher Remarks</a>
+
+        <div class="nav-group">
+          <div class="nav-parent"><span>📖 My Study Planner</span><span class="nav-arrow">▸</span></div>
+          <div class="nav-submenu">
+            <a class="nav-sublink" data-tab="tab-planner" data-subpanel="pl-schedule" data-focus="plannerTasksCard">📅 Daily/Weekly Schedule</a>
+            <a class="nav-sublink" data-tab="tab-planner" data-subpanel="pl-schedule" data-focus="plannerGoalsCard">🎯 Personal Goals</a>
+            <a class="nav-sublink" data-tab="tab-planner" data-subpanel="pl-timer">⏱️ Study Timer</a>
+            <a class="nav-sublink" data-tab="tab-planner" data-subpanel="pl-ai">🤖 AI Study Suggestions</a>
+            <a class="nav-sublink" data-tab="tab-planner" data-subpanel="pl-progress">📊 Study Progress &amp; History</a>
+          </div>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-profile-badge">
+          <div class="avatar-circle" id="userAvatar" style="background: #059669;">S</div>
+          <div class="user-details">
+            <div class="user-name" id="userName">Student Name</div>
+            <div class="user-role" id="userEnrollment">Enrollment No</div>
+          </div>
+        </div>
+        <button class="btn-logout" id="btnLogout">Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      
+      <!-- Topbar -->
+      <div class="topbar">
+        <div>
+          <h1 id="tabTitle">Student Dashboard</h1>
+          <p class="topbar-subtitle" id="tabSubtitle">Your academic journey, attendance, and examination progress</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-secondary btn-sm" id="btnNotifications">
+            🔔 Notifications <span class="badge badge-info" id="notifBadge" style="display: none;">0</span>
+          </button>
+          <button class="btn btn-secondary btn-sm" id="btnRefresh">🔄 Refresh</button>
+        </div>
+      </div>
+
+      <!-- Student Banner -->
+      <div class="card" style="background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%); color: #fff; margin-bottom: 24px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+          <div>
+            <h2 id="bannerName" style="font-size: 1.4rem; font-weight: 700; color: #fff;">Student Name</h2>
+            <div style="color: #cbd5e1; font-size: 0.9rem; margin-top: 4px;">
+              Roll No: <strong id="bannerEnroll" style="color: #fff;">—</strong> | 
+              Section: <strong id="bannerSection" style="color: #fff;">—</strong> | 
+              Semester: <strong id="bannerSem" style="color: #fff;">—</strong> | 
+              Session: <span id="bannerSession">—</span> |
+              Joined: <strong id="bannerJoinDate" style="color: #fff;">—</strong>
+            </div>
+          </div>
+          <div>
+            <div style="font-size: 0.8rem; text-transform: uppercase; color: #94a3b8; font-weight: 600;">Overall Attendance</div>
+            <div id="bannerAttendance" style="font-size: 2rem; font-weight: 800; color: #34d399;">Not Available</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 1. TAB: DASHBOARD ================= -->
+      <section id="tab-dashboard" class="tab-section active">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">Overall Attendance</span>
+            <div class="stat-value" id="statAttendance">0%</div>
+            <span class="stat-subtext" id="statAttendanceSub">Eligibility check</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Assigned Subjects</span>
+            <div class="stat-value" id="statAssignedSubjects">0</div>
+            <span class="stat-subtext">Current semester courses</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Published Exams</span>
+            <div class="stat-value" id="statMarksCount">0</div>
+            <span class="stat-subtext">Subject tests evaluated</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Pending Assignments</span>
+            <div class="stat-value" id="statPendingAssignments">0</div>
+            <span class="stat-subtext">Awaiting your submission</span>
+          </div>
+        </div>
+
+        <!-- Assigned Subjects & Upcoming Exams -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; margin-bottom: 24px;">
+          <div class="card" style="margin-bottom: 0;">
+            <div class="card-header">
+              <h2 class="card-title">My Assigned Subjects & Teachers</h2>
+            </div>
+            <div id="dashboardSubjectsList"></div>
+          </div>
+
+          <div class="card" style="margin-bottom: 0;">
+            <div class="card-header">
+              <h2 class="card-title">Upcoming Examinations & Recent Marks</h2>
+            </div>
+            <div id="dashboardUpcomingExams"></div>
+          </div>
+        </div>
+
+        <!-- Quick AI Summary -->
+        <div class="card" id="dashboardAiCard" style="display: none;">
+          <div class="card-header">
+            <h2 class="card-title">🤖 Academic Progress Summary</h2>
+          </div>
+          <div id="dashboardAiSummary" style="font-size: 0.92rem; color: var(--text-primary);"></div>
+        </div>
+
+        <!-- Class Timetable -->
+        <div class="card" id="dashboardTimetableCard" style="display: none;">
+          <div class="card-header">
+            <h2 class="card-title">🗓️ Class Timetable</h2>
+          </div>
+          <div id="dashboardTimetable"></div>
+        </div>
+
+        <!-- Recent Notifications Card -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Recent Academic Notifications</h2>
+          </div>
+          <div id="dashboardNotifications"></div>
+        </div>
+      </section>
+
+      <!-- ================= 2. TAB: MY ATTENDANCE ================= -->
+      <section id="tab-attendance" class="tab-section">
+        
+        <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+          <div class="stat-card">
+            <span class="stat-label">Conducted Classes</span>
+            <div class="stat-value" id="attConducted">0</div>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Attended Classes</span>
+            <div class="stat-value" id="attPresent">0</div>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Attendance Percentage</span>
+            <div class="stat-value" id="attPercentage">0%</div>
+            <span class="stat-subtext" id="attCriteriaText">75% Required for Exam</span>
+          </div>
+        </div>
+
+        <!-- Shortage Alerts -->
+        <div id="attShortageAlertBox" class="alert alert-danger" style="display: none;"></div>
+
+        <!-- AI-Generated Attendance Insights & Class Calculator -->
+        <div class="ai-card" id="attInsightsCard">
+          <div class="ai-header">
+            <span class="ai-badge">Attendance Intelligence</span>
+            <h2 style="font-size: 1.15rem; font-weight: 700; color: #1e3a8a;">Attendance Insights &amp; Eligibility Calculator</h2>
+          </div>
+          <p id="attInsightsSummary" style="font-size: 0.92rem; color: var(--text-primary); margin-bottom: 12px;">
+            Analyzing your attendance records...
+          </p>
+          <div id="attInsightsList" style="display: flex; flex-direction: column; gap: 8px;"></div>
+        </div>
+
+        <!-- Attendance Graph -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Subject-wise Attendance Graph</h2>
+          </div>
+          <div style="height: 300px; position: relative;">
+            <canvas id="attendanceChart"></canvas>
+          </div>
+          <div id="attChartEmpty" class="empty-state" style="display: none;">
+            <div class="empty-state-icon">📊</div>
+            <div class="empty-state-title">No Attendance Records Yet</div>
+            <div class="empty-state-desc">Attendance graph will generate once your teachers record classroom attendance.</div>
+          </div>
+        </div>
+
+        <!-- Subject-wise Attendance Table -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Subject-wise Attendance Breakdown</h2>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Subject Code</th>
+                  <th>Subject Name</th>
+                  <th>Classes Conducted</th>
+                  <th>Present</th>
+                  <th>Absent</th>
+                  <th>Attendance %</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="attTableBody"></tbody>
+            </table>
+          </div>
+          <div id="attTableEmpty" class="empty-state" style="display: none;">
+            <div class="empty-state-icon">📅</div>
+            <div class="empty-state-title">No Attendance Recorded</div>
+            <div class="empty-state-desc">No attendance sessions have been logged for your subjects yet.</div>
+          </div>
+        </div>
+
+        <!-- Daily Attendance Log -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Daily Attendance History</h2>
+          </div>
+          <div id="attDailyHistory"></div>
+        </div>
+
+      </section>
+
+      <!-- ================= 3. TAB: ACADEMIC RECORDS (Combined Module) ================= -->
+      <section id="tab-records" class="tab-section">
+        
+        <div class="sub-tabs" data-group="records">
+          <button class="sub-tab-btn active" data-subpanel="rec-by-subject">🎯 Subject-Wise Explorer</button>
+          <button class="sub-tab-btn" data-subpanel="rec-marks">📝 MST Marks</button>
+          <button class="sub-tab-btn" data-subpanel="rec-syllabus">📄 MST Syllabus</button>
+          <button class="sub-tab-btn" data-subpanel="rec-assignments">📁 Assignments & PPTs</button>
+        </div>
+
+        <!-- 3A: Subject-Wise Unified Explorer -->
+        <div id="rec-by-subject" class="sub-panel active">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Select a Subject to View Complete Records</h2>
+            </div>
+            <div id="subjectExplorerPills" class="subject-pills"></div>
+            <div id="subjectExplorerDetail">
+              <div class="empty-state">
+                <div class="empty-state-icon">📚</div>
+                <div class="empty-state-title">Select a Subject Above</div>
+                <div class="empty-state-desc">Click any of your assigned subjects to view its teacher details, attendance, MST marks, syllabus, assignments, and remarks.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3B: All MST Marks -->
+        <div id="rec-marks" class="sub-panel">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Examination Performance Comparison</h2>
+            </div>
+            <div style="height: 320px; position: relative;">
+              <canvas id="marksChart"></canvas>
+            </div>
+            <div id="marksChartEmpty" class="empty-state" style="display: none;">
+              <div class="empty-state-icon">📝</div>
+              <div class="empty-state-title">No Published Marks Available</div>
+              <div class="empty-state-desc">Marks comparison chart will appear here once your teachers evaluate and publish scores.</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Published MST Examination Results</h2>
+            </div>
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Subject Code</th>
+                    <th>Subject Name</th>
+                    <th>Exam</th>
+                    <th>Marks Obtained</th>
+                    <th>Maximum</th>
+                    <th>Percentage</th>
+                    <th>Remarks</th>
+                  </tr>
+                </thead>
+                <tbody id="marksTableBody"></tbody>
+              </table>
+            </div>
+            <div id="marksTableEmpty" class="empty-state" style="display: none;">
+              <div class="empty-state-icon">📊</div>
+              <div class="empty-state-title">No Published Marks Yet</div>
+              <div class="empty-state-desc">Your teachers have not published any MST marks yet. Check back after evaluations.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3C: All MST Syllabus -->
+        <div id="rec-syllabus" class="sub-panel">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Examination Syllabus Documents</h2>
+            </div>
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Subject</th>
+                    <th>Exam</th>
+                    <th>Exam Date</th>
+                    <th>Description / Units</th>
+                    <th>Uploaded By</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="syllabusTableBody"></tbody>
+              </table>
+            </div>
+            <div id="syllabusEmpty" class="empty-state" style="display: none;">
+              <div class="empty-state-icon">📄</div>
+              <div class="empty-state-title">No Syllabus Uploaded Yet</div>
+              <div class="empty-state-desc">Teachers will upload PDF examination syllabi here before exams.</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Unit & Topic-Wise Syllabus</h2>
+            </div>
+            <div id="allSyllabusTopicsDiv"></div>
+          </div>
+        </div>
+
+        <!-- 3D: Assignments, PPTs & Study Materials -->
+        <div id="rec-assignments" class="sub-panel">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Assignments, PPTs &amp; Study Materials</h2>
+              <select id="activityTypeFilter" class="form-control" style="width: 210px;">
+                <option value="all">All Activities &amp; Materials</option>
+                <option value="assignments">Assignments &amp; Tasks Only</option>
+                <option value="materials">PPTs, Notes &amp; Study Material</option>
+              </select>
+            </div>
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Title & Guidelines</th>
+                    <th>Subject</th>
+                    <th>Type</th>
+                    <th>Deadline</th>
+                    <th>Submission Status</th>
+                    <th>Evaluation & Feedback</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="assignmentsTableBody"></tbody>
+              </table>
+            </div>
+            <div id="assignmentsEmpty" class="empty-state" style="display: none;">
+              <div class="empty-state-icon">📁</div>
+              <div class="empty-state-title">No Assignments or Materials Posted Yet</div>
+              <div class="empty-state-desc">All assignments, PPTs, lecture notes, and seminar tasks from your teachers will appear here.</div>
+            </div>
+          </div>
+
+          <!-- Submit Assignment Modal / Form -->
+          <div id="submitModal" class="card" style="display: none;">
+            <div class="card-header">
+              <h2 class="card-title" id="submitModalTitle">Submit Assignment</h2>
+              <button class="btn btn-secondary btn-sm" id="btnCloseSubmitModal">Close</button>
+            </div>
+            <form id="formSubmitAssignment">
+              <input type="hidden" id="submitActivityId">
+              <div class="form-group">
+                <label>Attach File (PDF, PPT, DOC, ZIP - Max 25MB)</label>
+                <input type="file" id="submissionFileInput" class="form-control">
+              </div>
+              <div class="form-group">
+                <label>Submission Text / Comments (Optional)</label>
+                <textarea id="submissionText" class="form-control" placeholder="Add any comments or explanations regarding your submission..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-success">Upload & Submit Work</button>
+            </form>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ================= 4. TAB: TEACHER REMARKS ================= -->
+      <section id="tab-remarks" class="tab-section">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Academic Feedback & Faculty Guidance (Read-Only)</h2>
+          </div>
+          <div id="remarksContainer"></div>
+          <div id="remarksEmpty" class="empty-state" style="display: none;">
+            <div class="empty-state-icon">💬</div>
+            <div class="empty-state-title">No Academic Remarks Yet</div>
+            <div class="empty-state-desc">Personalized performance remarks and suggestions from your subject teachers will be shown here.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 5. TAB: MY STUDY PLANNER (Integrated Module) ================= -->
+      <section id="tab-planner" class="tab-section">
+        
+        <!-- Progress Overview Strip -->
+        <div class="stats-grid" style="margin-bottom: 20px;">
+          <div class="stat-card">
+            <span class="stat-label">Studied Today</span>
+            <div class="stat-value" id="plTodayHours">0 hrs</div>
+            <span class="stat-subtext" id="plYesterdayHours">Yesterday: 0 hrs</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Weekly Study Time</span>
+            <div class="stat-value" id="plWeeklyHours">0 hrs</div>
+            <span class="stat-subtext">Last 7 days total</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Study Consistency</span>
+            <div class="stat-value" id="plStreakDays">0 days</div>
+            <span class="stat-subtext">Active study streak</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Task Completion</span>
+            <div class="stat-value" id="plWeeklyPct">0%</div>
+            <div class="progress-bar-bg"><div class="progress-bar-fill" id="plWeeklyBar" style="width: 0%;"></div></div>
+          </div>
+        </div>
+
+        <!-- Integrated Planner Sub-Tabs (Single Sidebar Module) -->
+        <div class="sub-tabs" data-group="planner">
+          <button class="sub-tab-btn active" data-subpanel="pl-ai">🗺️ Learning Roadmaps &amp; AI Mentor</button>
+          <button class="sub-tab-btn" data-subpanel="pl-schedule">📋 Daily Schedule &amp; Syllabus</button>
+          <button class="sub-tab-btn" data-subpanel="pl-timer">⏱️ Study Timer</button>
+          <button class="sub-tab-btn" data-subpanel="pl-progress">📊 Progress &amp; History</button>
+        </div>
+
+        <!-- 5A: Goals, Schedule & Syllabus Integration -->
+        <div id="pl-schedule" class="sub-panel">
+          
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px;">
+            
+            <!-- Create Quick Personal Goal -->
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Quick Personal Goal</h2>
+              </div>
+              <form id="formAddGoal">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label>Goal Scope *</label>
+                    <select id="goalType" class="form-control">
+                      <option value="daily">Daily Goal</option>
+                      <option value="weekly">Weekly Goal</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>Category *</label>
+                    <select id="goalCategory" class="form-control">
+                      <option value="Academic">Academic</option>
+                      <option value="Programming">Programming</option>
+                      <option value="Technical Skills">Technical Skills</option>
+                      <option value="Interview Preparation">Interview Preparation</option>
+                      <option value="Project Development">Project Development</option>
+                      <option value="Communication Skills">Communication Skills</option>
+                      <option value="Certification">Certification</option>
+                      <option value="Other">Other / Custom</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label>Subject (Optional for Skills)</label>
+                    <select id="goalSubjectSelect" class="form-control">
+                      <option value="">-- Personal / General --</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>Target Hours</label>
+                    <input type="number" id="goalTargetHours" class="form-control" value="2" min="0.5" max="40" step="0.5">
+                  </div>
+                </div>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label>Goal Title *</label>
+                    <input type="text" id="goalTitle" class="form-control" placeholder="e.g. Master DBMS Normalization / DSA Arrays" required>
+                  </div>
+                  <div class="form-group">
+                    <label>Priority</label>
+                    <select id="goalPriority" class="form-control">
+                      <option value="High">High</option>
+                      <option value="Medium" selected>Medium</option>
+                      <option value="Low">Low</option>
+                    </select>
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary">+ Add Quick Goal</button>
+              </form>
+            </div>
+
+            <!-- Schedule Study Task -->
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Schedule Study Task</h2>
+              </div>
+              <form id="formAddTask">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label>Link to Goal / Roadmap (Optional)</label>
+                    <select id="taskGoalSelect" class="form-control">
+                      <option value="">-- Standalone Task --</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>Category *</label>
+                    <select id="taskCategory" class="form-control">
+                      <option value="Academic">Academic</option>
+                      <option value="Programming">Programming</option>
+                      <option value="Technical Skills">Technical Skills</option>
+                      <option value="Interview Preparation">Interview Preparation</option>
+                      <option value="Project Development">Project Development</option>
+                      <option value="Communication Skills">Communication Skills</option>
+                      <option value="Certification">Certification</option>
+                      <option value="Custom">Custom</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>Subject (Optional)</label>
+                    <select id="taskSubjectSelect" class="form-control">
+                      <option value="">-- Personal / General --</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Topic / Task Title *</label>
+                  <input type="text" id="taskTitle" class="form-control" placeholder="e.g. Practice SQL Joins & Normalization" required>
+                </div>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label>Study Date *</label>
+                    <input type="date" id="taskDate" class="form-control" required>
+                  </div>
+                  <div class="form-group">
+                    <label>Start Time (Optional)</label>
+                    <input type="time" id="taskTime" class="form-control">
+                  </div>
+                  <div class="form-group">
+                    <label>Duration (mins) *</label>
+                    <input type="number" id="taskDuration" class="form-control" value="45" min="5" max="300" required>
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-success">+ Schedule Study Task</button>
+              </form>
+            </div>
+
+          </div>
+
+          <!-- Active Goals List -->
+          <div class="card" id="plannerGoalsCard">
+            <div class="card-header">
+              <h2 class="card-title">My Personal Learning Goals &amp; Roadmaps</h2>
+            </div>
+            <div id="plannerGoalsList"></div>
+          </div>
+
+          <!-- Scheduled Tasks (Pending & Completed with Reschedule) -->
+          <div class="card" id="plannerTasksCard">
+            <div class="card-header">
+              <h2 class="card-title">Daily &amp; Weekly Study Schedule</h2>
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <button type="button" class="btn btn-secondary btn-sm" id="btnRescheduleAllMissed">🔄 Reschedule Missed Tasks</button>
+                <select id="taskStatusFilter" class="form-control" style="width: 170px;">
+                  <option value="all">All Tasks</option>
+                  <option value="pending">Pending Only</option>
+                  <option value="completed">Completed Only</option>
+                </select>
+              </div>
+            </div>
+            <div id="plannerTasksList"></div>
+          </div>
+
+          <!-- Syllabus Integration (Add MST & Final Syllabus Topics to Planner) -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Academic Syllabus Integration (Import Topics to Schedule / Roadmap)</h2>
+            </div>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 14px;">
+              Select topics from your teacher-uploaded MST and Final examination syllabus to add them directly to your personal study schedule or active learning goal.
+            </p>
+            <div class="form-group" style="max-width: 340px;">
+              <label>Import Into Goal (Optional)</label>
+              <select id="syllabusImportGoalSelect" class="form-control">
+                <option value="">-- Add to Today's Daily Schedule --</option>
+              </select>
+            </div>
+            <div id="plannerSyllabusIntegration"></div>
+          </div>
+
+        </div>
+
+        <!-- 5B: Study Timer -->
+        <div id="pl-timer" class="sub-panel">
+          <div class="card" style="max-width: 680px; margin: 0 auto 24px auto;">
+            <div class="card-header">
+              <h2 class="card-title">⏱️ Focus Study Timer</h2>
+              <span class="badge badge-info" id="timerStateBadge">Ready</span>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Select Scheduled Task (Optional)</label>
+                <select id="timerTaskSelect" class="form-control">
+                  <option value="">-- Free Study / Custom Topic --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Custom Duration (Minutes)</label>
+                <input type="number" id="timerDurationInput" class="form-control" value="45" min="1" max="240">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Topic Being Studied</label>
+              <input type="text" id="timerTopicInput" class="form-control" placeholder="e.g. DBMS Normalization / C++ Recursion">
+            </div>
+
+            <div class="timer-display" id="timerDisplay">45:00</div>
+
+            <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px;">
+              <button type="button" class="btn btn-primary" id="btnTimerStart">▶ Start</button>
+              <button type="button" class="btn btn-secondary" id="btnTimerPause" disabled>⏸ Pause</button>
+              <button type="button" class="btn btn-secondary" id="btnTimerResume" disabled>▶ Resume</button>
+              <button type="button" class="btn btn-secondary" id="btnTimerReset">↺ Reset</button>
+              <button type="button" class="btn btn-success" id="btnTimerSaveSession">💾 Save & Log Session</button>
+            </div>
+
+            <div style="text-align: center; font-size: 0.84rem; color: var(--text-muted);" id="timerElapsedNote">
+              Actual studied time will be recorded to your personal progress history.
+            </div>
+          </div>
+        </div>
+
+        <!-- 5C: AI Personalized Learning Roadmap & In-Goal AI Mentor -->
+        <div id="pl-ai" class="sub-panel active">
+          
+          <!-- Backend LLM Setup Notice (shown only when no API key / Ollama configured in .env) -->
+          <div id="aiSetupNotice" class="alert alert-danger" style="display: none; background: #fffbeb; color: #92400e; border-color: #fde68a;"></div>
+
+          <!-- Create My Learning Goal Wizard -->
+          <div class="ai-card">
+            <div class="ai-header">
+              <span class="ai-badge">AI Learning Mentor</span>
+              <h2 style="font-size: 1.25rem; font-weight: 700; color: #1e3a8a;">Create My Learning Goal &amp; Personalized Roadmap</h2>
+            </div>
+            <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 16px;">
+              Enter any skill, programming language, academic exam, interview prep, project, or custom learning goal. AI will break it down into structured phases, milestones, daily tasks, exercises, and checkpoints.
+            </p>
+
+            <form id="formCreateRoadmapGoal">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Learning Goal Title *</label>
+                  <input type="text" id="rmGoalTitle" class="form-control" placeholder="e.g. Learn C++ in 15 days / Prepare for Technical Interview" required>
+                </div>
+                <div class="form-group">
+                  <label>Goal Category *</label>
+                  <select id="rmGoalCategory" class="form-control">
+                    <option value="Programming">Programming</option>
+                    <option value="Technical Skills">Technical Skills</option>
+                    <option value="Academic">Academic</option>
+                    <option value="Interview Preparation">Interview Preparation</option>
+                    <option value="Project Development">Project Development</option>
+                    <option value="Communication Skills">Communication Skills</option>
+                    <option value="Certification">Certification</option>
+                    <option value="Other">Other (Custom Category)</option>
+                  </select>
+                </div>
+                <div class="form-group" id="rmCustomCategoryWrap" style="display: none;">
+                  <label>Custom Category Name</label>
+                  <input type="text" id="rmCustomCategory" class="form-control" placeholder="e.g. Competitive Coding / Design">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Goal Description (What do you want to achieve?)</label>
+                <textarea id="rmGoalDesc" class="form-control" placeholder="Describe your learning objective, target outcome, or any context..."></textarea>
+              </div>
+
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Current Knowledge Level *</label>
+                  <select id="rmLevel" class="form-control">
+                    <option value="Beginner">Beginner</option>
+                    <option value="Intermediate">Intermediate</option>
+                    <option value="Advanced">Advanced</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Duration (Days) *</label>
+                  <input type="number" id="rmDurationDays" class="form-control" value="14" min="1" max="180" required>
+                </div>
+                <div class="form-group">
+                  <label>Target Completion Date (Optional)</label>
+                  <input type="date" id="rmTargetDate" class="form-control">
+                </div>
+                <div class="form-group">
+                  <label>Available Study Hours / Day *</label>
+                  <input type="number" id="rmDailyHours" class="form-control" value="2" min="0.5" max="14" step="0.5" required>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Specific Topics or Requirements (Optional)</label>
+                <input type="text" id="rmSpecificReqs" class="form-control" placeholder="e.g. Include pointers, OOP, STL vectors, and 2 mini-projects">
+              </div>
+
+              <div style="display:flex; align-items:center; gap:8px; margin-bottom:16px; font-size:0.86rem; color:var(--text-secondary);">
+                <input type="checkbox" id="rmIncludeAcademic" checked>
+                <label for="rmIncludeAcademic" style="cursor:pointer;">Consider my academic syllabus, MST marks, upcoming exams, and workload when prioritizing</label>
+              </div>
+
+              <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <button type="submit" class="btn btn-primary" id="btnGenerateRoadmap">✨ Generate Personalized AI Roadmap</button>
+                <button type="button" class="btn btn-secondary" id="btnSaveManualRoadmapGoal">➕ Save as Custom Goal (Manual)</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Generated AI Roadmap Preview (Accept Complete Roadmap / Edit / Regenerate) -->
+          <div id="roadmapPreviewCard" class="card" style="display: none; border-left: 4px solid #2563eb;"></div>
+
+          <!-- Active Saved Learning Roadmaps Selector & Visual Journey -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">🗺️ My Saved Learning Roadmaps</h2>
+              <select id="activeRoadmapSelect" class="form-control" style="width: 280px;">
+                <option value="">-- Select a Learning Roadmap --</option>
+              </select>
+            </div>
+            <div id="activeRoadmapContainer">
+              <div class="empty-state">
+                <div class="empty-state-icon">🗺️</div>
+                <div class="empty-state-title">No Learning Roadmap Selected</div>
+                <div class="empty-state-desc">Create a learning goal above to generate a structured visual roadmap with milestones, daily tasks, and your AI mentor.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Verified Academic Performance Context (Compact Summary Only, No Duplicate Attendance Charts) -->
+          <div class="card" style="margin-bottom: 0;">
+            <div class="card-header">
+              <h2 class="card-title">📈 Academic Context Used for Prioritization</h2>
+            </div>
+            <div id="aiInsufficientNotice" class="empty-state" style="display: none;">
+              <div class="empty-state-icon">🤖</div>
+              <div class="empty-state-title">No Academic Exam Data Yet</div>
+              <div class="empty-state-desc" id="aiInsufficientMessage"></div>
+            </div>
+            <div id="aiResultsContainer" style="display: none;">
+              <p id="aiSummaryText" style="font-size: 0.9rem; margin-bottom: 12px;"></p>
+              <div id="aiWeakSubjectsList" style="margin-bottom: 10px;"></div>
+              <div id="aiTrendsContainer"></div>
+              <div id="aiSuggestionsList" style="margin-top:10px;"></div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- 5D: Personal Progress Tracking & Study History -->
+        <div id="pl-progress" class="sub-panel">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Weekly Study Hours & Consistency</h2>
+              <span class="badge badge-info" id="plDailyCompletionBadge">Today's Tasks: 0%</span>
+            </div>
+            <div style="height: 280px; position: relative;">
+              <canvas id="studyProgressChart"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Recent Study Session History</h2>
+            </div>
+            <div id="studySessionsHistory"></div>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+
+  </div>
+
+  <!-- Notifications Modal -->
+  <div id="notifModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 999; align-items: center; justify-content: center;">
+    <div style="background: #fff; width: 90%; max-width: 520px; border-radius: var(--radius-md); padding: 24px; max-height: 80vh; overflow-y: auto;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <h3 style="font-size: 1.15rem; font-weight: 700;">Academic Notifications</h3>
+        <button class="btn btn-secondary btn-sm" id="btnCloseNotifModal">Close</button>
+      </div>
+      <div id="notifModalList"></div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/student.js"></script>
+</body>
+</html>

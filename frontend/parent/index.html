@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Parent Portal - Eduvance SPMS</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div>
+          <h2>Eduvance SPMS</h2>
+          <span class="portal-badge parent">Parent Portal (Read-Only)</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-group open has-active">
+          <div class="nav-parent"><span>👨‍👧 Child Overview</span><span class="nav-arrow">▸</span></div>
+          <div class="nav-submenu">
+            <a class="nav-sublink active" data-tab="tab-overview" data-focus="parentProgressStats">📈 Academic Progress</a>
+            <a class="nav-sublink" data-tab="tab-overview" data-focus="parentAiSummaryCard">🤖 Performance Summary</a>
+          </div>
+        </div>
+
+        <a class="nav-link" data-tab="tab-attendance">📅 Class Attendance</a>
+
+        <div class="nav-group">
+          <div class="nav-parent"><span>📚 Academic Records</span><span class="nav-arrow">▸</span></div>
+          <div class="nav-submenu">
+            <a class="nav-sublink" data-tab="tab-records" data-subpanel="prec-subject">🎯 Subject-Wise View</a>
+            <a class="nav-sublink" data-tab="tab-records" data-subpanel="prec-marks">📝 MST Marks</a>
+            <a class="nav-sublink" data-tab="tab-records" data-subpanel="prec-syllabus">📄 MST Syllabus</a>
+            <a class="nav-sublink" data-tab="tab-records" data-subpanel="prec-activities">📁 Assignments &amp; Study Material</a>
+          </div>
+        </div>
+
+        <a class="nav-link" data-tab="tab-remarks">💬 Teacher Remarks</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-profile-badge">
+          <div class="avatar-circle" id="userAvatar" style="background: #7c3aed;">P</div>
+          <div class="user-details">
+            <div class="user-name" id="userName">Parent Name</div>
+            <div class="user-role" id="childRelation">Guardian of Child</div>
+          </div>
+        </div>
+        <button class="btn-logout" id="btnLogout">Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      
+      <!-- Topbar -->
+      <div class="topbar">
+        <div>
+          <h1 id="tabTitle">Child Academic Overview</h1>
+          <p class="topbar-subtitle" id="tabSubtitle">Read-only view of your child's attendance, subjects, test scores, and feedback</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-secondary btn-sm" id="btnRefresh">🔄 Refresh</button>
+        </div>
+      </div>
+
+      <!-- Child Profile Banner -->
+      <div class="card" style="background: linear-gradient(135deg, #312e81 0%, #1e1b4b 100%); color: #fff; margin-bottom: 24px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+          <div>
+            <div style="font-size: 0.8rem; text-transform: uppercase; color: #a5b4fc; font-weight: 600;">Monitored Student</div>
+            <h2 id="childName" style="font-size: 1.45rem; font-weight: 700; color: #fff;">Child Name</h2>
+            <div style="color: #cbd5e1; font-size: 0.9rem; margin-top: 4px;">
+              Roll No: <strong id="childEnroll" style="color: #fff;">—</strong> | 
+              Section: <strong id="childSection" style="color: #fff;">—</strong> | 
+              Semester: <strong id="childSem" style="color: #fff;">—</strong> | 
+              Session: <span id="childSession">—</span> |
+              Joined: <strong id="childJoinDate" style="color: #fff;">—</strong>
+            </div>
+          </div>
+          <div>
+            <div style="font-size: 0.8rem; text-transform: uppercase; color: #a5b4fc; font-weight: 600;">Overall Attendance</div>
+            <div id="childOverallAttendance" style="font-size: 2rem; font-weight: 800; color: #34d399;">Not Available</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 1. TAB: CHILD OVERVIEW ================= -->
+      <section id="tab-overview" class="tab-section active">
+        
+        <div class="stats-grid" id="parentProgressStats">
+          <div class="stat-card">
+            <span class="stat-label">Overall Attendance</span>
+            <div class="stat-value" id="statOverviewAtt">0%</div>
+            <span class="stat-subtext" id="statOverviewAttSub">College criteria check</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Assigned Subjects</span>
+            <div class="stat-value" id="statOverviewSubjects">0</div>
+            <span class="stat-subtext">Enrolled courses</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Published Tests</span>
+            <div class="stat-value" id="statOverviewMarks">0</div>
+            <span class="stat-subtext">Evaluated MST subjects</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Pending Assignments</span>
+            <div class="stat-value" id="statOverviewPending">0</div>
+            <span class="stat-subtext">Awaiting submission</span>
+          </div>
+        </div>
+
+        <!-- Assigned Subjects -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Child's Assigned Subjects & Subject Teachers</h2>
+          </div>
+          <div id="parentAssignedSubjects"></div>
+        </div>
+
+        <!-- Verified Academic Progress Summary (Integrated, No Separate AI Sidebar) -->
+        <div class="card" id="parentAiSummaryCard" style="border-left: 4px solid #7c3aed;">
+          <div class="card-header">
+            <h2 class="card-title">🤖 Academic Progress Summary</h2>
+          </div>
+          <div id="parentAiSummaryContent">
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Loading verified academic summary...</p>
+          </div>
+        </div>
+
+        <!-- Recent Remarks Preview -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Recent Teacher Remarks & Improvement Notes</h2>
+          </div>
+          <div id="parentOverviewRemarks"></div>
+        </div>
+
+      </section>
+
+      <!-- ================= 2. TAB: ATTENDANCE ================= -->
+      <section id="tab-attendance" class="tab-section">
+        
+        <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+          <div class="stat-card">
+            <span class="stat-label">Conducted Classes</span>
+            <div class="stat-value" id="pAttConducted">0</div>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Attended Classes</span>
+            <div class="stat-value" id="pAttPresent">0</div>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Attendance Percentage</span>
+            <div class="stat-value" id="pAttPercentage">0%</div>
+            <span class="stat-subtext" id="pAttCriteria">75% Minimum Required</span>
+          </div>
+        </div>
+
+        <div id="pAttShortageAlert" class="alert alert-danger" style="display: none;"></div>
+
+        <!-- Attendance Graph -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Subject-wise Attendance Progress Graph</h2>
+          </div>
+          <div style="height: 300px; position: relative;">
+            <canvas id="parentAttChart"></canvas>
+          </div>
+          <div id="pAttChartEmpty" class="empty-state" style="display: none;">
+            <div class="empty-state-icon">📊</div>
+            <div class="empty-state-title">No Attendance Records Available</div>
+            <div class="empty-state-desc">Subject attendance graph will be displayed once teachers log attendance.</div>
+          </div>
+        </div>
+
+        <!-- Attendance Table -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Subject-wise Class Attendance Details</h2>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Subject Code</th>
+                  <th>Subject Name</th>
+                  <th>Total Classes</th>
+                  <th>Present</th>
+                  <th>Absent</th>
+                  <th>Attendance %</th>
+                  <th>Eligibility Status</th>
+                </tr>
+              </thead>
+              <tbody id="pAttTableBody"></tbody>
+            </table>
+          </div>
+          <div id="pAttTableEmpty" class="empty-state" style="display: none;">
+            <div class="empty-state-icon">📅</div>
+            <div class="empty-state-title">No Attendance Recorded</div>
+            <div class="empty-state-desc">No classroom attendance entries have been made yet for your child's section.</div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ================= 3. TAB: ACADEMIC RECORDS (Combined Read-Only Module) ================= -->
+      <section id="tab-records" class="tab-section">
+        
+        <div class="sub-tabs" data-group="p-records">
+          <button class="sub-tab-btn active" data-subpanel="prec-subject">🎯 Subject-Wise Performance</button>
+          <button class="sub-tab-btn" data-subpanel="prec-marks">📝 MST Marks</button>
+          <button class="sub-tab-btn" data-subpanel="prec-syllabus">📄 MST Syllabus</button>
+          <button class="sub-tab-btn" data-subpanel="prec-activities">📁 Assignments & PPTs</button>
+        </div>
+
+        <!-- 3A: Subject-Wise View -->
+        <div id="prec-subject" class="sub-panel active">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Click a Subject to View Child's Academic Records</h2>
+            </div>
+            <div id="pSubjectPills" class="subject-pills"></div>
+            <div id="pSubjectDetail">
+              <div class="empty-state">
+                <div class="empty-state-icon">📚</div>
+                <div class="empty-state-title">Select a Subject Above</div>
+                <div class="empty-state-desc">Click any subject to view your child's attendance, MST marks, syllabus, assignments, and teacher remarks.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3B: MST Marks -->
+        <div id="prec-marks" class="sub-panel">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">MST Performance Comparison Graph</h2>
+            </div>
+            <div style="height: 320px; position: relative;">
+              <canvas id="parentMarksChart"></canvas>
+            </div>
+            <div id="pMarksChartEmpty" class="empty-state" style="display: none;">
+              <div class="empty-state-icon">📝</div>
+              <div class="empty-state-title">No Published Marks Yet</div>
+              <div class="empty-state-desc">MST scores comparison graph will appear here once teachers evaluate and publish results.</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Published MST Examination Results</h2>
+            </div>
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Subject Code</th>
+                    <th>Subject Name</th>
+                    <th>Exam Type</th>
+                    <th>Marks Obtained</th>
+                    <th>Maximum</th>
+                    <th>Percentage</th>
+                    <th>Faculty Remarks</th>
+                  </tr>
+                </thead>
+                <tbody id="pMarksTableBody"></tbody>
+              </table>
+            </div>
+            <div id="pMarksTableEmpty" class="empty-state" style="display: none;">
+              <div class="empty-state-icon">📊</div>
+              <div class="empty-state-title">No Published Marks Available</div>
+              <div class="empty-state-desc">Your child's teachers have not yet published any MST examination marks.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3C: MST Syllabus -->
+        <div id="prec-syllabus" class="sub-panel">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Published Syllabus Documents</h2>
+            </div>
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Subject</th>
+                    <th>Exam</th>
+                    <th>Exam Date</th>
+                    <th>Description</th>
+                    <th>Document</th>
+                  </tr>
+                </thead>
+                <tbody id="pSyllabusTableBody"></tbody>
+              </table>
+            </div>
+            <div id="pSyllabusEmpty" class="empty-state" style="display: none;">
+              <div class="empty-state-icon">📄</div>
+              <div class="empty-state-title">No Syllabus Uploaded Yet</div>
+              <div class="empty-state-desc">Syllabus documents uploaded by teachers will appear here.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3D: Assignments & PPTs -->
+        <div id="prec-activities" class="sub-panel">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Assignments, PPTs & Evaluation Status</h2>
+            </div>
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Title</th>
+                    <th>Subject</th>
+                    <th>Type</th>
+                    <th>Deadline</th>
+                    <th>Submission Status</th>
+                    <th>Score & Feedback</th>
+                  </tr>
+                </thead>
+                <tbody id="pActivitiesTableBody"></tbody>
+              </table>
+            </div>
+            <div id="pActivitiesEmpty" class="empty-state" style="display: none;">
+              <div class="empty-state-icon">📁</div>
+              <div class="empty-state-title">No Assignments Posted Yet</div>
+              <div class="empty-state-desc">Assignments and PPT submissions for your child's class will appear here.</div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ================= 4. TAB: TEACHER REMARKS ================= -->
+      <section id="tab-remarks" class="tab-section">
+        
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Teacher Academic & Behavioural Remarks (Read-Only)</h2>
+          </div>
+          <div id="pRemarksContainer"></div>
+          <div id="pRemarksEmpty" class="empty-state" style="display: none;">
+            <div class="empty-state-icon">💬</div>
+            <div class="empty-state-title">No Remarks Available Yet</div>
+            <div class="empty-state-desc">Teachers will post academic and behavioural observations here.</div>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/parent.js"></script>
+</body>
+</html>
